@@ -5,8 +5,9 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-alpine3.24
 
 USER root
 
-# CA certificates and update-ca-certificates
-RUN apk add --no-cache ca-certificates
+# Apply Alpine security updates and install CA certificates.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates
 
 # Dedicated application user
 RUN addgroup -S -g 1101 appgroup \
