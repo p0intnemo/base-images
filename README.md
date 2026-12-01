@@ -4,7 +4,7 @@
 
 ## Состав и настройки образа
 
-- Базовый образ: `mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.22`.
+- Базовый образ: `mcr.microsoft.com/dotnet/aspnet:10.0.13-alpine3.24`.
 - Установлены корневые сертификаты CA (`ca-certificates`).
 - Рабочая директория: `/app`.
 - Приложение запускается от непривилегированного пользователя с UID/GID `1101`.
@@ -17,13 +17,13 @@
 Загрузка образа из GitHub Container Registry:
 
 ```bash
-docker pull ghcr.io/p0intnemo/base-images:10-alpine3.22
+docker pull ghcr.io/p0intnemo/base-images:10-alpine3.24
 ```
 
 Используйте его в Dockerfile приложения:
 
 ```dockerfile
-FROM ghcr.io/p0intnemo/base-images:10-alpine3.22
+FROM ghcr.io/p0intnemo/base-images:10-alpine3.24
 
 COPY --chown=1101:1101 publish/ /app/
 
@@ -37,13 +37,13 @@ ENTRYPOINT ["dotnet", "MyApp.dll"]
 Из корня репозитория выполните:
 
 ```bash
-docker build -t base-images:10-alpine3.22 .
+docker build -t base-images:10-alpine3.24 .
 ```
 
 Проверить запуск можно командой:
 
 ```bash
-docker run --rm base-images:10-alpine3.22 --info
+docker run --rm base-images:10-alpine3.24 --info
 ```
 
 ## Автоматическая сборка и публикация
@@ -56,9 +56,9 @@ GitHub Actions workflow из [`.github/workflows/publish.yml`](.github/workflows
 
 Workflow формирует следующие теги:
 
-- `10-alpine3.22` — фиксированный тег текущего базового runtime;
+- `10-alpine3.24` — фиксированный тег текущего базового runtime;
 - `latest` — при сборке ветки по умолчанию;
 - версия и `major.minor` — при push тега версии, например `v1.1.0`;
 - `sha-<короткий-хеш>` — тег, связанный с коммитом.
 
-После публикации тег `10-alpine3.22` проверяется с помощью Trivy на уязвимости ОС и библиотек. Найденные уязвимости уровня **High** и **Critical** завершают workflow с ошибкой. SARIF-отчёт загружается в GitHub и доступен в разделе **Security → Code scanning** репозитория. Поскольку сканирование выполняется после публикации, обнаружение уязвимостей не отменяет уже отправленный в GHCR образ.
+После публикации тег `10-alpine3.24` проверяется с помощью Trivy на уязвимости ОС и библиотек. Найденные уязвимости уровня **High** и **Critical** завершают workflow с ошибкой. SARIF-отчёт загружается в GitHub и доступен в разделе **Security → Code scanning** репозитория. Поскольку сканирование выполняется после публикации, обнаружение уязвимостей не отменяет уже отправленный в GHCR образ.

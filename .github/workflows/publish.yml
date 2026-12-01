@@ -44,7 +44,7 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
-            type=raw,value=10-alpine3.22
+            type=raw,value=10-alpine3.24
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -73,7 +73,7 @@ jobs:
         id: trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ${{ steps.image.outputs.name }}:10-alpine3.22
+          image-ref: ${{ steps.image.outputs.name }}:10-alpine3.24
           format: sarif
           output: trivy-results.sarif
           scanners: vuln
