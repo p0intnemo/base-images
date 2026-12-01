@@ -27,6 +27,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Restore default Git object format
+        run: git config --global --unset init.defaultObjectFormat
+
       - name: Prepare image name
         id: image
         run: |
