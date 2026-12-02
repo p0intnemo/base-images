@@ -7,7 +7,7 @@ USER root
 
 # Apply Alpine security updates and install CA certificates.
 RUN apk upgrade --no-cache \
-    && apk add --no-cache ca-certificates
+    && apk add --no-cache ca-certificates fontconfig
 
 # Dedicated application user
 RUN addgroup -S -g 1101 appgroup \
