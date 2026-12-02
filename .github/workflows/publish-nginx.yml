@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - multi-image
     paths:
       - "images/nginx/**"
       - ".github/workflows/publish-nginx.yml"

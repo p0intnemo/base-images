@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - multi-image
     paths:
       - "images/aspnet/**"
       - ".github/workflows/publish-aspnet.yml"
