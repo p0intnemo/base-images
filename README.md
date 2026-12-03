@@ -99,7 +99,7 @@ GitHub Actions публикует каждый образ в отдельный 
 - Kafka UI: `ghcr.io/p0intnemo/kafka-ui`
 - Keycloak: `ghcr.io/p0intnemo/keycloak`
 
-Изменения в каталоге образа запускают только его workflow:
+Изменения в каталоге образа запускают только его workflow при push в `main`/`multi-image` и при pull request в эти ветки. На pull request образ собирается локально, сканируется Trivy и не отправляется в GHCR. SARIF загружается для pull request из этого же репозитория; для PR из форков загрузка отчёта пропускается, так как GitHub не выдаёт им write-разрешение. Workflow также можно запустить вручную через **Actions**:
 
 - ASP.NET — [`.github/workflows/publish-aspnet.yml`](.github/workflows/publish-aspnet.yml);
 - NGINX — [`.github/workflows/publish-nginx.yml`](.github/workflows/publish-nginx.yml);
