@@ -10,6 +10,13 @@ on:
       - ".github/workflows/publish-nginx.yml"
     tags:
       - "nginx-v*"
+  pull_request:
+    branches:
+      - main
+      - multi-image
+    paths:
+      - "images/nginx/**"
+      - ".github/workflows/publish-nginx.yml"
   workflow_dispatch:
 
 permissions:
@@ -67,6 +74,7 @@ jobs:
             type=sha
 
       - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -79,7 +87,8 @@ jobs:
           context: ./images/nginx
           file: ./images/nginx/Dockerfile
           platforms: linux/amd64
-          push: true
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           provenance: true
@@ -97,7 +106,11 @@ jobs:
           exit-code: "1"
 
       - name: Upload vulnerability report to GitHub
-        if: always() && hashFiles('trivy-nginx.sarif') != ''
+        if: >-
+          always() &&
+          hashFiles('trivy-nginx.sarif') != '' &&
+          (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-nginx.sarif
