@@ -1,6 +1,6 @@
 # Контейнерные образы
 
-Репозиторий содержит базовые Docker-образы ASP.NET Core и NGINX. Образы собираются и публикуются независимо: у каждого свой каталог, workflow, пакет GHCR и версия.
+Репозиторий содержит базовые Docker-образы ASP.NET Core, NGINX, Apache Kafka, Kafka UI и Keycloak. Образы собираются и публикуются независимо: у каждого свой каталог, workflow, пакет GHCR и версия.
 
 ## Образы
 
@@ -8,6 +8,9 @@
 | --- | --- | --- |
 | ASP.NET | .NET 10 ASP.NET Core runtime, Alpine, `fontconfig`, пользователь UID/GID `1101` | `ghcr.io/p0intnemo/aspnet` |
 | NGINX | NGINX из unprivileged upstream-образа, запуск без root, порт `8080` | `ghcr.io/p0intnemo/nginx` |
+| Kafka | Apache Kafka `4.2.0` | `ghcr.io/p0intnemo/kafka` |
+| Kafka UI | Kafbat Kafka UI `1.5.1` | `ghcr.io/p0intnemo/kafka-ui` |
+| Keycloak | Keycloak `26.8.2`, production-команда `start` | `ghcr.io/p0intnemo/keycloak` |
 
 ### ASP.NET
 
@@ -40,11 +43,50 @@ docker run --rm -p 8080:8080 ghcr.io/p0intnemo/nginx:stable-alpine
 
 Для собственного сайта используйте этот образ как базовый и копируйте файлы в `/usr/share/nginx/html`. Если заменяете конфигурацию NGINX, оставьте порт `8080` и пути временных файлов и PID, заданные upstream-конфигурацией.
 
+### Kafka
+
+Образ основан на официальном `apache/kafka:4.2.0`. Настройте режим KRaft, listeners и идентификатор кластера согласно [документации Apache Kafka](https://kafka.apache.org/documentation/#docker).
+
+```bash
+docker pull ghcr.io/p0intnemo/kafka:4.2.0
+```
+
+### Kafka UI
+
+Образ основан на [Kafbat Kafka UI](https://github.com/kafbat/kafka-ui) `v1.5.1`. Он предоставляет веб-интерфейс на порту `8080`; адреса брокеров и параметры подключения задаются при запуске.
+
+```bash
+docker pull ghcr.io/p0intnemo/kafka-ui:1.5.1
+```
+
+Например, для кластера, доступного контейнеру по адресу `kafka:9092`:
+
+```bash
+docker run --rm -p 8080:8080 \
+  -e DYNAMIC_CONFIG_ENABLED=true \
+  -e KAFKA_CLUSTERS_0_NAME=local \
+  -e KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092 \
+  ghcr.io/p0intnemo/kafka-ui:1.5.1
+```
+
+В PowerShell переносы строк можно заменить на обратный апостроф. Не публикуйте интерфейс в недоверенную сеть без настройки аутентификации и сетевого доступа.
+
+### Keycloak
+
+Образ основан на официальном `quay.io/keycloak/keycloak:26.8.2`; команда по умолчанию — `start`, а не `start-dev`. Перед production-развертыванием настройте постоянную базу данных, hostname, TLS или доверенный reverse proxy согласно [руководству Keycloak](https://www.keycloak.org/server/containers).
+
+```bash
+docker pull ghcr.io/p0intnemo/keycloak:26.8.2
+```
+
 ## Сборка локально
 
 ```bash
 docker build -t aspnet:local -f images/aspnet/Dockerfile images/aspnet
 docker build -t nginx:local -f images/nginx/Dockerfile images/nginx
+docker build -t kafka:local -f images/kafka/Dockerfile images/kafka
+docker build -t kafka-ui:local -f images/kafka-ui/Dockerfile images/kafka-ui
+docker build -t keycloak:local -f images/keycloak/Dockerfile images/keycloak
 ```
 
 ## Публикация и версии
@@ -53,10 +95,21 @@ GitHub Actions публикует каждый образ в отдельный 
 
 - ASP.NET: `ghcr.io/p0intnemo/aspnet`
 - NGINX: `ghcr.io/p0intnemo/nginx`
+- Kafka: `ghcr.io/p0intnemo/kafka`
+- Kafka UI: `ghcr.io/p0intnemo/kafka-ui`
+- Keycloak: `ghcr.io/p0intnemo/keycloak`
 
-Изменения в `images/aspnet/` запускают только [workflow ASP.NET](.github/workflows/publish-aspnet.yml), изменения в `images/nginx/` — только [workflow NGINX](.github/workflows/publish-nginx.yml). Оба workflow также можно запустить вручную через **Actions**.
+Изменения в каталоге образа запускают только его workflow:
 
-Push в `main` публикует функциональный тег (`10-alpine3.24` или `stable-alpine`), `latest` и `sha-<короткий-хеш>`. Для версионного релиза создайте и отправьте Git-тег с префиксом компонента:
+- ASP.NET — [`.github/workflows/publish-aspnet.yml`](.github/workflows/publish-aspnet.yml);
+- NGINX — [`.github/workflows/publish-nginx.yml`](.github/workflows/publish-nginx.yml);
+- Kafka — [`.github/workflows/publish-kafka.yml`](.github/workflows/publish-kafka.yml);
+- Kafka UI — [`.github/workflows/publish-kafka-ui.yml`](.github/workflows/publish-kafka-ui.yml);
+- Keycloak — [`.github/workflows/publish-keycloak.yml`](.github/workflows/publish-keycloak.yml).
+
+Любой workflow также можно запустить вручную через **Actions**.
+
+Push в `main` публикует функциональный тег образа, `latest` и `sha-<короткий-хеш>`. Для версионного релиза создайте и отправьте Git-тег с префиксом компонента:
 
 ```bash
 git tag aspnet-v0.0.3
@@ -64,10 +117,19 @@ git push origin aspnet-v0.0.3
 
 git tag nginx-v0.0.1
 git push origin nginx-v0.0.1
+
+git tag kafka-v0.0.1
+git push origin kafka-v0.0.1
+
+git tag kafka-ui-v0.0.1
+git push origin kafka-ui-v0.0.1
+
+git tag keycloak-v0.0.1
+git push origin keycloak-v0.0.1
 ```
 
-Релиз публикует теги версии (`0.0.3`) и `major.minor` (`0.0`) в соответствующий пакет. Для скачивания без авторизации установите видимость каждого GHCR-пакета в **Public**.
+Релиз публикует теги версии и `major.minor` в соответствующий пакет. Функциональные теги: `10-alpine3.24`, `stable-alpine`, `4.2.0`, `1.5.1` и `26.8.2`. Для скачивания без авторизации установите видимость каждого GHCR-пакета в **Public**.
 
 Ранее публиковавшийся пакет `ghcr.io/p0intnemo/base-images` не обновляется новой схемой; обновите ссылки потребителей на пакет нужного образа.
 
-После публикации каждый образ сканируется Trivy на уязвимости ОС и библиотек уровней **High** и **Critical**. SARIF-отчёты загружаются в **Security → Code scanning** отдельно для ASP.NET и NGINX. Обнаружение уязвимости завершает workflow с ошибкой, но сканирование выполняется после push и не отменяет уже опубликованный образ.
+После публикации каждый образ сканируется Trivy на уязвимости ОС и библиотек уровней **High** и **Critical**. SARIF-отчёты загружаются в **Security → Code scanning** отдельно для каждого образа. Обнаружение уязвимости завершает workflow с ошибкой, но сканирование выполняется после push и не отменяет уже опубликованный образ.
