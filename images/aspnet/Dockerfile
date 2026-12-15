@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-alpine3.24
+ARG DOTNET_VERSION=10.0.15
+
+FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}-alpine3.24
 
 USER root
 

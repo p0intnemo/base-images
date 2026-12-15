@@ -18,11 +18,11 @@
 Базовый runtime: `mcr.microsoft.com/dotnet/aspnet:10.0.15-alpine3.24`. При сборке устанавливаются доступные обновления Alpine, корневые сертификаты CA и `fontconfig`. Приложение запускается от пользователя с UID/GID `1101` в `/app`.
 
 ```bash
-docker pull ghcr.io/p0intnemo/aspnet:10-alpine3.24
+docker pull ghcr.io/p0intnemo/aspnet:10.0.15-alpine3.24
 ```
 
 ```dockerfile
-FROM ghcr.io/p0intnemo/aspnet:10-alpine3.24
+FROM ghcr.io/p0intnemo/aspnet:10.0.15-alpine3.24
 
 COPY --chown=1101:1101 publish/ /app/
 ENTRYPOINT ["dotnet", "MyApp.dll"]

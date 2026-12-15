@@ -67,6 +67,7 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
+            type=raw,value=10.0.15-alpine3.24
             type=raw,value=10-alpine3.24
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release.outputs.version }},enable=${{ steps.release.outputs.version != '' }}
@@ -87,6 +88,8 @@ jobs:
           context: ./images/aspnet
           file: ./images/aspnet/Dockerfile
           platforms: linux/amd64
+          build-args: |
+            DOTNET_VERSION=10.0.15
           push: ${{ github.event_name != 'pull_request' }}
           load: ${{ github.event_name == 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
