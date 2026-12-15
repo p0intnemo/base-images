@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG DOTNET_VERSION=10.0.15
+ARG DOTNET_VERSION=10.0.16
 
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}-alpine3.24
 
