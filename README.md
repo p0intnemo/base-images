@@ -1,6 +1,6 @@
 # Контейнерные образы
 
-Репозиторий содержит базовые Docker-образы ASP.NET Core, NGINX, Apache Kafka, Kafka UI и Keycloak. Образы собираются и публикуются независимо: у каждого свой каталог, workflow, пакет GHCR и версия.
+Репозиторий содержит базовые Docker-образы ASP.NET Core, NGINX, Apache Kafka, Kafka UI, Keycloak и WireMock. Образы собираются и публикуются независимо: у каждого свой каталог, workflow, пакет GHCR и версия.
 
 ## Образы
 
@@ -11,6 +11,7 @@
 | Kafka | Apache Kafka `4.2.0` | `ghcr.io/p0intnemo/kafka` |
 | Kafka UI | Kafbat Kafka UI `1.5.1` | `ghcr.io/p0intnemo/kafka-ui` |
 | Keycloak | Keycloak `26.8.2`, production-команда `start` | `ghcr.io/p0intnemo/keycloak` |
+| WireMock | WireMock `3.13.3`, standalone JAR собран из исходников на Alpine, Bouncy Castle `1.87` | `ghcr.io/p0intnemo/wiremock` |
 
 ### ASP.NET
 
@@ -79,6 +80,17 @@ docker run --rm -p 8080:8080 \
 docker pull ghcr.io/p0intnemo/keycloak:26.8.2
 ```
 
+### WireMock
+
+Standalone JAR WireMock `3.13.3` собирается из исходников в Alpine builder-образе. На этапе разрешения Gradle-зависимостей Bouncy Castle фиксируется на версии `1.87`, исправляющей CVE-2026-8763. Runtime основан на Alpine JRE и работает от непривилегированного пользователя.
+
+```bash
+docker pull ghcr.io/p0intnemo/wiremock:3.13.3
+docker run --rm -p 8080:8080 ghcr.io/p0intnemo/wiremock:3.13.3
+```
+
+Каталоги `mappings` и `__files` можно подключить к `/home/wiremock`; аргументы WireMock передаются после имени образа.
+
 ## Сборка локально
 
 ```bash
@@ -87,6 +99,7 @@ docker build -t nginx:local -f images/nginx/Dockerfile images/nginx
 docker build -t kafka:local -f images/kafka/Dockerfile images/kafka
 docker build -t kafka-ui:local -f images/kafka-ui/Dockerfile images/kafka-ui
 docker build -t keycloak:local -f images/keycloak/Dockerfile images/keycloak
+docker build -t wiremock:local -f images/wiremock/Dockerfile images/wiremock
 ```
 
 ## Публикация и версии
@@ -98,6 +111,7 @@ GitHub Actions публикует каждый образ в отдельный 
 - Kafka: `ghcr.io/p0intnemo/kafka`
 - Kafka UI: `ghcr.io/p0intnemo/kafka-ui`
 - Keycloak: `ghcr.io/p0intnemo/keycloak`
+- WireMock: `ghcr.io/p0intnemo/wiremock`
 
 Изменения в каталоге образа запускают только его workflow при push в `main`/`multi-image` и при pull request в эти ветки. На pull request образ собирается локально, сканируется Trivy и не отправляется в GHCR. SARIF загружается для pull request из этого же репозитория; для PR из форков загрузка отчёта пропускается, так как GitHub не выдаёт им write-разрешение. Workflow также можно запустить вручную через **Actions**:
 
@@ -105,7 +119,8 @@ GitHub Actions публикует каждый образ в отдельный 
 - NGINX — [`.github/workflows/publish-nginx.yml`](.github/workflows/publish-nginx.yml);
 - Kafka — [`.github/workflows/publish-kafka.yml`](.github/workflows/publish-kafka.yml);
 - Kafka UI — [`.github/workflows/publish-kafka-ui.yml`](.github/workflows/publish-kafka-ui.yml);
-- Keycloak — [`.github/workflows/publish-keycloak.yml`](.github/workflows/publish-keycloak.yml).
+- Keycloak — [`.github/workflows/publish-keycloak.yml`](.github/workflows/publish-keycloak.yml);
+- WireMock — [`.github/workflows/publish-wiremock.yml`](.github/workflows/publish-wiremock.yml).
 
 Любой workflow также можно запустить вручную через **Actions**.
 
@@ -126,9 +141,12 @@ git push origin kafka-ui-v0.0.1
 
 git tag keycloak-v0.0.1
 git push origin keycloak-v0.0.1
+
+git tag wiremock-v0.0.1
+git push origin wiremock-v0.0.1
 ```
 
-Релиз публикует теги версии и `major.minor` в соответствующий пакет. Функциональные теги: `10-alpine3.24`, `stable-alpine`, `4.2.0`, `1.5.1` и `26.8.2`. Для скачивания без авторизации установите видимость каждого GHCR-пакета в **Public**.
+Релиз публикует теги версии и `major.minor` в соответствующий пакет. Функциональные теги: `10-alpine3.24`, `stable-alpine`, `4.2.0`, `1.5.1`, `26.8.2` и `3.13.3`. Для скачивания без авторизации установите видимость каждого GHCR-пакета в **Public**.
 
 Ранее публиковавшийся пакет `ghcr.io/p0intnemo/base-images` не обновляется новой схемой; обновите ссылки потребителей на пакет нужного образа.
 
