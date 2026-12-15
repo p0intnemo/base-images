@@ -1,0 +1,17 @@
+allprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.bouncycastle') {
+                details.useVersion('1.87')
+                details.because('Use a version fixed for CVE-2026-8763')
+            }
+        }
+    }
+}
+
+gradle.projectsEvaluated {
+    gradle.rootProject.tasks.named('shadowJar')
+        .configure {
+            archiveFileName = 'wiremock.jar'
+        }
+}

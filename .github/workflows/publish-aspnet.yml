@@ -94,24 +94,10 @@ jobs:
           provenance: true
           sbom: true
 
-      - name: Scan image for vulnerabilities
-        uses: aquasecurity/trivy-action@v0.36.0
+      - name: Scan and report ASP.NET image
+        uses: ./.github/actions/scan-image
         with:
+          image-name: ASP.NET
           image-ref: ${{ steps.image.outputs.name }}:10-alpine3.24
-          format: sarif
-          output: trivy-aspnet.sarif
-          scanners: vuln
-          vuln-type: os,library
-          severity: CRITICAL,HIGH
-          exit-code: "1"
-
-      - name: Upload vulnerability report to GitHub
-        if: >-
-          always() &&
-          hashFiles('trivy-aspnet.sarif') != '' &&
-          (github.event_name != 'pull_request' ||
-          github.event.pull_request.head.repo.full_name == github.repository)
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: trivy-aspnet.sarif
-          category: trivy-aspnet
+          report-name: aspnet
+          upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}

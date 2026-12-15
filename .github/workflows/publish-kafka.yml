@@ -10,6 +10,13 @@ on:
       - ".github/workflows/publish-kafka.yml"
     tags:
       - "kafka-v*"
+  pull_request:
+    branches:
+      - main
+      - multi-image
+    paths:
+      - "images/kafka/**"
+      - ".github/workflows/publish-kafka.yml"
   workflow_dispatch:
 
 permissions:
@@ -67,6 +74,7 @@ jobs:
             type=sha
 
       - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -79,26 +87,17 @@ jobs:
           context: ./images/kafka
           file: ./images/kafka/Dockerfile
           platforms: linux/amd64
-          push: true
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           provenance: true
           sbom: true
 
-      - name: Scan image for vulnerabilities
-        uses: aquasecurity/trivy-action@v0.36.0
+      - name: Scan and report Kafka image
+        uses: ./.github/actions/scan-image
         with:
+          image-name: Kafka
           image-ref: ${{ steps.image.outputs.name }}:4.2.0
-          format: sarif
-          output: trivy-kafka.sarif
-          scanners: vuln
-          vuln-type: os,library
-          severity: CRITICAL,HIGH
-          exit-code: "1"
-
-      - name: Upload vulnerability report to GitHub
-        if: always() && hashFiles('trivy-kafka.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: trivy-kafka.sarif
-          category: trivy-kafka
+          report-name: kafka
+          upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}

@@ -1,0 +1,104 @@
+name: Scan image and publish report
+description: Scan an image with Trivy and publish a per-image summary and artifacts.
+
+inputs:
+  image-name:
+    description: Human-readable image name
+    required: true
+  image-ref:
+    description: Full image reference to scan
+    required: true
+  report-name:
+    description: Report and artifact name suffix
+    required: true
+  upload-sarif:
+    description: Upload SARIF to GitHub Code Scanning
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Scan image for vulnerabilities
+      id: trivy-sarif
+      uses: aquasecurity/trivy-action@v0.36.0
+      continue-on-error: true
+      with:
+        image-ref: ${{ inputs.image-ref }}
+        format: sarif
+        output: trivy-${{ inputs.report-name }}.sarif
+        scanners: vuln
+        vuln-type: os,library
+        severity: CRITICAL,HIGH
+        exit-code: "1"
+
+    - name: Create readable Trivy report
+      uses: aquasecurity/trivy-action@v0.36.0
+      with:
+        image-ref: ${{ inputs.image-ref }}
+        format: table
+        output: trivy-${{ inputs.report-name }}.txt
+        scanners: vuln
+        vuln-type: os,library
+        severity: CRITICAL,HIGH
+        exit-code: "0"
+
+    - name: Publish image scan summary
+      shell: bash
+      env:
+        IMAGE_NAME: ${{ inputs.image-name }}
+        IMAGE_REF: ${{ inputs.image-ref }}
+        REPORT_NAME: ${{ inputs.report-name }}
+        SCAN_OUTCOME: ${{ steps.trivy-sarif.outcome }}
+      run: |
+        critical=0
+        high=0
+        if [[ -f "trivy-${REPORT_NAME}.txt" ]]; then
+          critical=$(grep -o 'CRITICAL' "trivy-${REPORT_NAME}.txt" | wc -l | tr -d ' ')
+          high=$(grep -o 'HIGH' "trivy-${REPORT_NAME}.txt" | wc -l | tr -d ' ')
+        fi
+
+        if [[ "$SCAN_OUTCOME" == "failure" ]]; then
+          status="FAILED"
+        else
+          status="PASSED"
+        fi
+
+        {
+          echo "## $IMAGE_NAME vulnerability scan"
+          echo
+          echo "| Check | Result |"
+          echo "| --- | --- |"
+          echo "| Overall | **$status** |"
+          echo "| Critical | $critical |"
+          echo "| High | $high |"
+          echo "| Image | \`$IMAGE_REF\` |"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload SARIF report
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: trivy-${{ inputs.report-name }}.sarif
+        category: trivy-${{ inputs.report-name }}
+
+    - name: Upload readable report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: trivy-${{ inputs.report-name }}
+        path: |
+          trivy-${{ inputs.report-name }}.sarif
+          trivy-${{ inputs.report-name }}.txt
+        if-no-files-found: warn
+
+    - name: Enforce vulnerability gate
+      if: always()
+      shell: bash
+      env:
+        SCAN_OUTCOME: ${{ steps.trivy-sarif.outcome }}
+        IMAGE_NAME: ${{ inputs.image-name }}
+      run: |
+        if [[ "$SCAN_OUTCOME" == "failure" ]]; then
+          echo "$IMAGE_NAME failed the Critical/High vulnerability gate." >&2
+          exit 1
+        fi
