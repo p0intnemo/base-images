@@ -53,8 +53,8 @@ runs:
         critical=0
         high=0
         if [[ -f "trivy-${REPORT_NAME}.txt" ]]; then
-          critical=$(grep -o 'CRITICAL' "trivy-${REPORT_NAME}.txt" | wc -l | tr -d ' ')
-          high=$(grep -o 'HIGH' "trivy-${REPORT_NAME}.txt" | wc -l | tr -d ' ')
+          critical=$(awk '{count += gsub(/CRITICAL/, "CRITICAL")} END {print count+0}' "trivy-${REPORT_NAME}.txt")
+          high=$(awk '{count += gsub(/HIGH/, "HIGH")} END {print count+0}' "trivy-${REPORT_NAME}.txt")
         fi
 
         if [[ "$SCAN_OUTCOME" == "failure" ]]; then
