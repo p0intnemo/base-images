@@ -10,8 +10,11 @@ RUN apk add --no-cache bash ca-certificates curl git openjdk17-jdk
 
 WORKDIR /src
 
+COPY dependency-resolution.gradle /tmp/dependency-resolution.gradle
+
 RUN git clone --depth 1 --branch "${KAFKA_VERSION}" https://github.com/apache/kafka.git . \
-	&& ./gradlew --no-daemon -Dorg.gradle.parallel=false releaseTarGz -x test
+	&& ./gradlew --no-daemon -Dorg.gradle.parallel=false \
+		-I /tmp/dependency-resolution.gradle releaseTarGz -x test
 
 FROM alpine:3.24
 
