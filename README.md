@@ -9,7 +9,7 @@
 | ASP.NET | .NET 10 ASP.NET Core runtime, Alpine, `fontconfig`, пользователь UID/GID `1101` | `ghcr.io/p0intnemo/aspnet` |
 | NGINX | NGINX из unprivileged upstream-образа, запуск без root, порт `8080` | `ghcr.io/p0intnemo/nginx` |
 | Kafka | Apache Kafka `4.4.0`, собран из исходников на Alpine; `brotli-libs` `1.2.1-r0` | `ghcr.io/p0intnemo/kafka` |
-| Kafka UI | Kafbat Kafka UI `1.5.1` | `ghcr.io/p0intnemo/kafka-ui` |
+| Kafka UI | Kafbat Kafka UI source, commit `8682d6d` (Spring Framework `7.1.0`) | `ghcr.io/p0intnemo/kafka-ui` |
 | Keycloak | Keycloak `26.8.2`, production-команда `start` | `ghcr.io/p0intnemo/keycloak` |
 | WireMock | WireMock `3.13.3`, standalone JAR собран из исходников на Alpine, Bouncy Castle `1.87` | `ghcr.io/p0intnemo/wiremock` |
 
@@ -58,10 +58,10 @@ docker run --rm -p 9092:9092 ghcr.io/p0intnemo/kafka:4.4.0
 
 ### Kafka UI
 
-Образ основан на [Kafbat Kafka UI](https://github.com/kafbat/kafka-ui) `v1.5.1`. Он предоставляет веб-интерфейс на порту `8080`; адреса брокеров и параметры подключения задаются при запуске.
+Образ собирается из [исходного кода Kafbat Kafka UI](https://github.com/kafbat/kafka-ui/tree/8682d6d0d16cfdc7b0d94c4b44923e7866a24074). Этот upstream-коммит использует Spring Boot `4.2.0` и Spring Framework `7.1.0`, исправляющие CVE-2026-47890 и CVE-2026-47892. Тег образа `1.5.1-secure`; веб-интерфейс доступен на порту `8080`.
 
 ```bash
-docker pull ghcr.io/p0intnemo/kafka-ui:1.5.1
+docker pull ghcr.io/p0intnemo/kafka-ui:1.5.1-secure
 ```
 
 Например, для кластера, доступного контейнеру по адресу `kafka:9092`:
@@ -71,7 +71,7 @@ docker run --rm -p 8080:8080 \
   -e DYNAMIC_CONFIG_ENABLED=true \
   -e KAFKA_CLUSTERS_0_NAME=local \
   -e KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092 \
-  ghcr.io/p0intnemo/kafka-ui:1.5.1
+  ghcr.io/p0intnemo/kafka-ui:1.5.1-secure
 ```
 
 В PowerShell переносы строк можно заменить на обратный апостроф. Не публикуйте интерфейс в недоверенную сеть без настройки аутентификации и сетевого доступа.
@@ -150,7 +150,7 @@ git tag wiremock-v0.0.1
 git push origin wiremock-v0.0.1
 ```
 
-Релиз публикует теги версии и `major.minor` в соответствующий пакет. Функциональные теги: `10-alpine3.24`, `stable-alpine`, `4.4.0`, `1.5.1`, `26.8.2` и `3.13.3`. Для скачивания без авторизации установите видимость каждого GHCR-пакета в **Public**.
+Релиз публикует теги версии и `major.minor` в соответствующий пакет. Функциональные теги: `10-alpine3.24`, `stable-alpine`, `4.4.0`, `1.5.1-secure`, `26.8.2` и `3.13.3`. Для скачивания без авторизации установите видимость каждого GHCR-пакета в **Public**.
 
 Ранее публиковавшийся пакет `ghcr.io/p0intnemo/base-images` не обновляется новой схемой; обновите ссылки потребителей на пакет нужного образа.
 

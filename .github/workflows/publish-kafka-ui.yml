@@ -67,7 +67,7 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
-            type=raw,value=1.5.1
+            type=raw,value=1.5.1-secure
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release.outputs.version }},enable=${{ steps.release.outputs.version != '' }}
             type=raw,value=${{ steps.release.outputs.major_minor }},enable=${{ steps.release.outputs.major_minor != '' }}
@@ -98,6 +98,6 @@ jobs:
         uses: ./.github/actions/scan-image
         with:
           image-name: Kafka UI
-          image-ref: ${{ steps.image.outputs.name }}:1.5.1
+          image-ref: ${{ steps.image.outputs.name }}:1.5.1-secure
           report-name: kafka-ui
           upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}

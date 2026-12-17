@@ -9,7 +9,7 @@
 | `ghcr.io/p0intnemo/aspnet` | `10-alpine3.24` |
 | `ghcr.io/p0intnemo/nginx` | `stable-alpine` |
 | `ghcr.io/p0intnemo/kafka` | `4.2.0` |
-| `ghcr.io/p0intnemo/kafka-ui` | `1.5.1` |
+| `ghcr.io/p0intnemo/kafka-ui` | `1.5.1-secure` |
 | `ghcr.io/p0intnemo/keycloak` | `26.8.2` |
 
 Теги `sha-*` и теги конкретных релизов являются неизменяемыми снимками и автоматически не обновляются. Для получения исправлений безопасности обновите образ приложения на актуальный функциональный тег или digest.
