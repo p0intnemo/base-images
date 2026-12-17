@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | ASP.NET | .NET 10 ASP.NET Core runtime, Alpine, `fontconfig`, пользователь UID/GID `1101` | `ghcr.io/p0intnemo/aspnet` |
 | NGINX | NGINX из unprivileged upstream-образа, запуск без root, порт `8080` | `ghcr.io/p0intnemo/nginx` |
-| Kafka | Apache Kafka `4.2.0` | `ghcr.io/p0intnemo/kafka` |
+| Kafka | Apache Kafka `4.4.0`, собран из исходников на Alpine; `brotli-libs` `1.2.1-r0` | `ghcr.io/p0intnemo/kafka` |
 | Kafka UI | Kafbat Kafka UI `1.5.1` | `ghcr.io/p0intnemo/kafka-ui` |
 | Keycloak | Keycloak `26.8.2`, production-команда `start` | `ghcr.io/p0intnemo/keycloak` |
 | WireMock | WireMock `3.13.3`, standalone JAR собран из исходников на Alpine, Bouncy Castle `1.87` | `ghcr.io/p0intnemo/wiremock` |
@@ -46,10 +46,14 @@ docker run --rm -p 8080:8080 ghcr.io/p0intnemo/nginx:stable-alpine
 
 ### Kafka
 
-Образ основан на официальном `apache/kafka:4.4.0`. Настройте режим KRaft, listeners и идентификатор кластера согласно [документации Apache Kafka](https://kafka.apache.org/documentation/#docker).
+Kafka `4.4.0` собирается из исходников в Alpine builder-образе. Runtime использует Alpine 3.24 и `brotli-libs 1.2.1-r0`, исправленный для CVE-2026-111497. При первом запуске контейнер форматирует KRaft storage; для постоянного кластера задайте `KAFKA_CLUSTER_ID` и подключите конфигурацию через `KAFKA_CONFIG_FILE`.
 
 ```bash
-docker pull ghcr.io/p0intnemo/kafka:4.2.0
+docker pull ghcr.io/p0intnemo/kafka:4.4.0
+```
+
+```bash
+docker run --rm -p 9092:9092 ghcr.io/p0intnemo/kafka:4.4.0
 ```
 
 ### Kafka UI
@@ -96,7 +100,7 @@ docker run --rm -p 8080:8080 ghcr.io/p0intnemo/wiremock:3.13.3
 ```bash
 docker build -t aspnet:local -f images/aspnet/Dockerfile images/aspnet
 docker build -t nginx:local -f images/nginx/Dockerfile images/nginx
-docker build -t kafka:local -f images/kafka/Dockerfile images/kafka
+docker build --build-arg KAFKA_VERSION=4.4.0 -t kafka:local -f images/kafka/Dockerfile images/kafka
 docker build -t kafka-ui:local -f images/kafka-ui/Dockerfile images/kafka-ui
 docker build -t keycloak:local -f images/keycloak/Dockerfile images/keycloak
 docker build -t wiremock:local -f images/wiremock/Dockerfile images/wiremock
@@ -146,7 +150,7 @@ git tag wiremock-v0.0.1
 git push origin wiremock-v0.0.1
 ```
 
-Релиз публикует теги версии и `major.minor` в соответствующий пакет. Функциональные теги: `10-alpine3.24`, `stable-alpine`, `4.2.0`, `1.5.1`, `26.8.2` и `3.13.3`. Для скачивания без авторизации установите видимость каждого GHCR-пакета в **Public**.
+Релиз публикует теги версии и `major.minor` в соответствующий пакет. Функциональные теги: `10-alpine3.24`, `stable-alpine`, `4.4.0`, `1.5.1`, `26.8.2` и `3.13.3`. Для скачивания без авторизации установите видимость каждого GHCR-пакета в **Public**.
 
 Ранее публиковавшийся пакет `ghcr.io/p0intnemo/base-images` не обновляется новой схемой; обновите ссылки потребителей на пакет нужного образа.
 

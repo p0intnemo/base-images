@@ -67,7 +67,7 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
-            type=raw,value=4.2.0
+            type=raw,value=4.4.0
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release.outputs.version }},enable=${{ steps.release.outputs.version != '' }}
             type=raw,value=${{ steps.release.outputs.major_minor }},enable=${{ steps.release.outputs.major_minor != '' }}
@@ -87,6 +87,8 @@ jobs:
           context: ./images/kafka
           file: ./images/kafka/Dockerfile
           platforms: linux/amd64
+          build-args: |
+            KAFKA_VERSION=4.4.0
           push: ${{ github.event_name != 'pull_request' }}
           load: ${{ github.event_name == 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
@@ -98,6 +100,6 @@ jobs:
         uses: ./.github/actions/scan-image
         with:
           image-name: Kafka
-          image-ref: ${{ steps.image.outputs.name }}:4.2.0
+          image-ref: ${{ steps.image.outputs.name }}:4.4.0
           report-name: kafka
           upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
