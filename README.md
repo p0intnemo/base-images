@@ -46,7 +46,7 @@ docker run --rm -p 8080:8080 ghcr.io/p0intnemo/nginx:stable-alpine
 
 ### Kafka
 
-Образ основан на официальном `apache/kafka:4.2.0`. Настройте режим KRaft, listeners и идентификатор кластера согласно [документации Apache Kafka](https://kafka.apache.org/documentation/#docker).
+Образ основан на официальном `apache/kafka:4.4.0`. Настройте режим KRaft, listeners и идентификатор кластера согласно [документации Apache Kafka](https://kafka.apache.org/documentation/#docker).
 
 ```bash
 docker pull ghcr.io/p0intnemo/kafka:4.2.0
