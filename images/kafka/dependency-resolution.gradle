@@ -1,0 +1,15 @@
+allprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'at.yawk.lz4' &&
+                details.requested.name == 'lz4-java') {
+                details.useVersion('1.11.4')
+                details.because('Use the version fixed for CVE-2026-106451')
+            } else if (details.requested.group == 'org.xerial.snappy' &&
+                details.requested.name == 'snappy-java') {
+                details.useVersion('1.1.10.9')
+                details.because('Use the version fixed for CVE-2026-108106 and CVE-2026-93451')
+            }
+        }
+    }
+}

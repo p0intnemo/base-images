@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | ASP.NET | .NET 10 ASP.NET Core runtime, Alpine, `fontconfig`, пользователь UID/GID `1101` | `ghcr.io/p0intnemo/aspnet` |
 | NGINX | NGINX из unprivileged upstream-образа, запуск без root, порт `8080` | `ghcr.io/p0intnemo/nginx` |
-| Kafka | Apache Kafka `4.4.0`, собран из исходников на Alpine; `brotli-libs` `1.2.1-r0` | `ghcr.io/p0intnemo/kafka` |
+| Kafka | Apache Kafka `4.4.0`, собран из исходников на Alpine; `lz4-java 1.11.4`, `snappy-java 1.1.10.9`, `brotli-libs 1.2.1-r0` | `ghcr.io/p0intnemo/kafka` |
 | Kafka UI | Kafbat Kafka UI source, commit `8682d6d` (Spring Framework `7.1.0`) | `ghcr.io/p0intnemo/kafka-ui` |
 | Keycloak | Keycloak `26.8.2`, production-команда `start` | `ghcr.io/p0intnemo/keycloak` |
 | WireMock | WireMock `3.13.3`, standalone JAR собран из исходников на Alpine, Bouncy Castle `1.87` | `ghcr.io/p0intnemo/wiremock` |
@@ -46,7 +46,7 @@ docker run --rm -p 8080:8080 ghcr.io/p0intnemo/nginx:stable-alpine
 
 ### Kafka
 
-Kafka `4.4.0` собирается из исходников в Alpine builder-образе. Runtime использует Alpine 3.24 и `brotli-libs 1.2.1-r0`, исправленный для CVE-2026-111497. При первом запуске контейнер форматирует KRaft storage; для постоянного кластера задайте `KAFKA_CLUSTER_ID` и подключите конфигурацию через `KAFKA_CONFIG_FILE`.
+Kafka `4.4.0` собирается из исходников в Alpine builder-образе. На этапе Gradle-разрешения зависимостей `lz4-java` закрепляется на `1.11.4` (исправление CVE-2026-106451), а `snappy-java` — на `1.1.10.9` (исправления CVE-2026-108106 и CVE-2026-93451). Runtime использует Alpine 3.24 и `brotli-libs 1.2.1-r0`, исправленный для CVE-2026-111497. При первом запуске контейнер форматирует KRaft storage; для постоянного кластера задайте `KAFKA_CLUSTER_ID` и подключите конфигурацию через `KAFKA_CONFIG_FILE`.
 
 ```bash
 docker pull ghcr.io/p0intnemo/kafka:4.4.0
