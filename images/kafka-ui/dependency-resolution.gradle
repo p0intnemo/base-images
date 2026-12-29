@@ -1,0 +1,11 @@
+allprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.json' &&
+                details.requested.name == 'json') {
+                details.useVersion('20260719')
+                details.because('Use a version fixed for CVE-2026-59171')
+            }
+        }
+    }
+}

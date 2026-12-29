@@ -67,7 +67,7 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
-            type=raw,value=26.8.2
+            type=raw,value=26.8.4
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.release.outputs.version }},enable=${{ steps.release.outputs.version != '' }}
             type=raw,value=${{ steps.release.outputs.major_minor }},enable=${{ steps.release.outputs.major_minor != '' }}
@@ -98,6 +98,6 @@ jobs:
         uses: ./.github/actions/scan-image
         with:
           image-name: Keycloak
-          image-ref: ${{ steps.image.outputs.name }}:26.8.2
+          image-ref: ${{ steps.image.outputs.name }}:26.8.4
           report-name: keycloak
           upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}

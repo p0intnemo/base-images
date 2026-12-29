@@ -12,6 +12,8 @@ RUN apt-get update \
 
 WORKDIR /src
 
+COPY dependency-resolution.gradle /tmp/dependency-resolution.gradle
+
 RUN git init \
     && git remote add origin https://github.com/kafbat/kafka-ui.git \
     && git fetch --depth 1 origin "${KAFKA_UI_COMMIT}" \
@@ -19,7 +21,8 @@ RUN git init \
     && test "$(git rev-parse HEAD)" = "${KAFKA_UI_COMMIT}" \
     && printf '\ndistributionSha256Sum=df67a32e86e3276d011735facb1535f64d0d88df84fa87521e90becc2d735444\n' \
         >> gradle/wrapper/gradle-wrapper.properties \
-    && ./gradlew --no-daemon --no-configuration-cache :api:bootJar -Prelease=true
+    && ./gradlew --no-daemon --no-configuration-cache \
+        -I /tmp/dependency-resolution.gradle :api:bootJar -Prelease=true
 
 FROM eclipse-temurin:25-jre-alpine
 

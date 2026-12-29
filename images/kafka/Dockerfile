@@ -10,15 +10,22 @@ RUN apk add --no-cache bash ca-certificates curl git openjdk17-jdk
 
 WORKDIR /src
 
+COPY dependency-resolution.gradle /tmp/dependency-resolution.gradle
+
 RUN git clone --depth 1 --branch "${KAFKA_VERSION}" https://github.com/apache/kafka.git . \
-	&& ./gradlew --no-daemon -Dorg.gradle.parallel=false releaseTarGz -x test
+	&& ./gradlew --no-daemon -Dorg.gradle.parallel=false \
+		-I /tmp/dependency-resolution.gradle releaseTarGz -x test
 
 FROM alpine:3.24
 
 ARG KAFKA_VERSION
 
 RUN apk upgrade --no-cache \
-	&& apk add --no-cache bash brotli-libs ca-certificates openjdk17-jre-headless \
+	&& apk add --no-cache \
+	'busybox>=1.37.0-r35' \
+	'busybox-binsh>=1.37.0-r35' \
+	'ssl_client>=1.37.0-r35' \
+	bash brotli-libs ca-certificates openjdk17-jre-headless \
 	&& addgroup -S -g 10001 kafka \
 	&& adduser -S -D -H -u 10001 -G kafka kafka
 

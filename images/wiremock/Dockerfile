@@ -19,7 +19,12 @@ RUN ./gradlew --no-daemon \
 FROM eclipse-temurin:11-jre-alpine
 
 RUN apk upgrade --no-cache \
-    && apk add --no-cache ca-certificates \
+    && apk add --no-cache \
+        'busybox>=1.37.0-r35' \
+        'busybox-binsh>=1.37.0-r35' \
+        'ssl_client>=1.37.0-r35' \
+        'sqlite-libs>=3.54.1-r1' \
+        ca-certificates \
     && addgroup -S wiremock \
     && adduser -S -D -H -u 10001 -G wiremock wiremock \
     && mkdir -p /home/wiremock \

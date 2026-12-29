@@ -1,0 +1,106 @@
+name: Build and publish ASP.NET Office image
+
+on:
+  push:
+    branches:
+      - main
+      - multi-image
+    paths:
+      - "images/aspnet-office/**"
+      - ".github/workflows/publish-aspnet-office.yml"
+    tags:
+      - "aspnet-office-v*"
+  pull_request:
+    branches:
+      - main
+      - multi-image
+    paths:
+      - "images/aspnet-office/**"
+      - ".github/workflows/publish-aspnet-office.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure Git object format
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore default Git object format
+        run: git config --global --unset init.defaultObjectFormat
+
+      - name: Prepare image name
+        id: image
+        run: |
+          echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aspnet-office" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare release version
+        id: release
+        if: startsWith(github.ref, 'refs/tags/aspnet-office-v')
+        run: |
+          version="${GITHUB_REF_NAME#aspnet-office-v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid ASP.NET Office release tag: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          IFS=. read -r major minor patch <<< "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "major_minor=$major.$minor" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Generate image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=raw,value=10.0.16-office-7.6.7.2
+            type=raw,value=10-office-7.6.7.2
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.release.outputs.version }},enable=${{ steps.release.outputs.version != '' }}
+            type=raw,value=${{ steps.release.outputs.major_minor }},enable=${{ steps.release.outputs.major_minor != '' }}
+            type=sha
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./images/aspnet-office
+          file: ./images/aspnet-office/Dockerfile
+          platforms: linux/amd64
+          build-args: |
+            DOTNET_VERSION=10.0.16
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: true
+          sbom: true
+
+      - name: Scan and report ASP.NET Office image
+        uses: ./.github/actions/scan-image
+        with:
+          image-name: ASP.NET Office
+          image-ref: ${{ steps.image.outputs.name }}:10-office-7.6.7.2
+          report-name: aspnet-office
+          upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
