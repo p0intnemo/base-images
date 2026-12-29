@@ -21,7 +21,6 @@ runs:
     - name: Scan image for vulnerabilities
       id: trivy-sarif
       uses: aquasecurity/trivy-action@v0.36.0
-      continue-on-error: true
       with:
         image-ref: ${{ inputs.image-ref }}
         format: sarif
@@ -29,7 +28,7 @@ runs:
         scanners: vuln
         vuln-type: os,library
         severity: CRITICAL,HIGH
-        exit-code: "1"
+        exit-code: "0"
 
     - name: Create readable Trivy report
       uses: aquasecurity/trivy-action@v0.36.0
@@ -48,7 +47,6 @@ runs:
         IMAGE_NAME: ${{ inputs.image-name }}
         IMAGE_REF: ${{ inputs.image-ref }}
         REPORT_NAME: ${{ inputs.report-name }}
-        SCAN_OUTCOME: ${{ steps.trivy-sarif.outcome }}
       run: |
         critical=0
         high=0
@@ -57,7 +55,7 @@ runs:
           high=$(awk '{count += gsub(/HIGH/, "HIGH")} END {print count+0}' "trivy-${REPORT_NAME}.txt")
         fi
 
-        if [[ "$SCAN_OUTCOME" == "failure" ]]; then
+        if (( critical > 0 || high > 0 )); then
           status="FAILED"
         else
           status="PASSED"
@@ -95,10 +93,19 @@ runs:
       if: always()
       shell: bash
       env:
-        SCAN_OUTCOME: ${{ steps.trivy-sarif.outcome }}
         IMAGE_NAME: ${{ inputs.image-name }}
+        REPORT_NAME: ${{ inputs.report-name }}
       run: |
-        if [[ "$SCAN_OUTCOME" == "failure" ]]; then
+        report="trivy-${REPORT_NAME}.txt"
+        if [[ ! -f "$report" ]]; then
+          echo "$IMAGE_NAME vulnerability report was not generated." >&2
+          exit 1
+        fi
+
+        critical=$(awk '{count += gsub(/CRITICAL/, "CRITICAL")} END {print count+0}' "$report")
+        high=$(awk '{count += gsub(/HIGH/, "HIGH")} END {print count+0}' "$report")
+
+        if (( critical > 0 || high > 0 )); then
           echo "$IMAGE_NAME failed the Critical/High vulnerability gate." >&2
           exit 1
         fi
